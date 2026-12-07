@@ -1,39 +1,39 @@
 package ru.bridge360;
 
-import org.springframework.http.HttpStatus;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.userdetails.User;
-import org.springframework.web.server.ResponseStatusException;
-
-import java.util.List;
-
-public final class Actor extends User {
-    private final long id;
-    private final Long companyId;
-    private final boolean recruiter;
-
-    Actor(long id, String username, String passwordHash, String role, Long companyId) {
-        super(username, passwordHash, List.of(new SimpleGrantedAuthority("ROLE_" + role)));
-        this.id = id;
-        this.companyId = companyId;
-        this.recruiter = "RECRUITER".equals(role);
+record Actor(Role role, Long companyId) {
+    boolean isRecruiter() {
+        return role == Role.RECRUITER;
     }
 
-    public long id() {
-        return id;
+    void requireRecruiter() {
+        if (!isRecruiter()) {
+            throw ApiException.forbidden("Действие доступно рекрутеру");
+        }
     }
 
-    public Long companyId() {
-        return companyId;
+    void requireCompany() {
+        if (isRecruiter()) {
+            throw ApiException.forbidden("Действие доступно компании");
+        }
     }
 
-    public boolean isRecruiter() {
-        return recruiter;
+    void checkCompany(long ownerId) {
+        if (!isRecruiter() && companyId != ownerId) {
+            throw ApiException.forbidden("Вакансия принадлежит другой компании");
+        }
     }
 
-    public void requireRecruiter() {
-        if (!recruiter) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Действие доступно рекрутеру");
+    enum Role {
+        RECRUITER("recruiter"), COMPANY("company");
+
+        private final String value;
+
+        Role(String value) {
+            this.value = value;
+        }
+
+        String value() {
+            return value;
         }
     }
 }

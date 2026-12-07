@@ -2,13 +2,13 @@ services:
   db:
     image: postgres:17-alpine
     environment:
-      POSTGRES_DB: bridge360
+      POSTGRES_DB: bridge360_case3
       POSTGRES_USER: bridge360
       POSTGRES_PASSWORD: bridge360
     volumes:
-      - bridge360-data:/var/lib/postgresql/data
+      - case3-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "bridge360", "-d", "bridge360"]
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "bridge360", "-d", "bridge360_case3"]
       interval: 3s
       timeout: 3s
       retries: 20
@@ -16,11 +16,10 @@ services:
   api:
     build: .
     environment:
-      SPRING_PROFILES_ACTIVE: local
-      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/bridge360
-      SPRING_DATASOURCE_USERNAME: bridge360
-      SPRING_DATASOURCE_PASSWORD: bridge360
-      SERVER_ADDRESS: 0.0.0.0
+      BRIDGE360_DB_URL: jdbc:postgresql://db:5432/bridge360_case3
+      BRIDGE360_DB_USER: bridge360
+      BRIDGE360_DB_PASSWORD: bridge360
+      BRIDGE360_HOST: 0.0.0.0
     depends_on:
       db:
         condition: service_healthy
@@ -33,4 +32,4 @@ services:
       retries: 20
 
 volumes:
-  bridge360-data:
+  case3-data:
