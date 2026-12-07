@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: bridge360
+  mvc:
+    problemdetails:
+      enabled: true
+  jackson:
+    mapper:
+      allow-coercion-of-scalars: false
+    deserialization:
+      accept-float-as-int: false
+    datatype:
+      enum:
+        fail-on-numbers-for-enums: true
+server:
+  address: 127.0.0.1
