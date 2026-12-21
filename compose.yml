@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: bridge360_case3
+      POSTGRES_USER: bridge360
+      POSTGRES_PASSWORD: bridge360
+    volumes:
+      - case3-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "bridge360", "-d", "bridge360_case3"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: .
+    environment:
+      BRIDGE360_DB_URL: jdbc:postgresql://db:5432/bridge360_case3
+      BRIDGE360_DB_USER: bridge360
+      BRIDGE360_DB_PASSWORD: bridge360
+      BRIDGE360_HOST: 0.0.0.0
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
+    healthcheck:
+      test: ["CMD", "bash", "-c", ": > /dev/tcp/127.0.0.1/8080"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  case3-data:

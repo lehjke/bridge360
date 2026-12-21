@@ -1,0 +1,5 @@
+.git
+target
+.env
+.idea
+.DS_Store
