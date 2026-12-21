@@ -1,0 +1,2194 @@
+{
+  "info": {
+    "name": "Bridge360 · Международный найм",
+    "description": "Запустите сервис через docker compose up -d --build --wait и выполните всю коллекцию по порядку в Collection Runner. Отдельное окружение не требуется. Каждый прогон создаёт две вакансии и три карточки кандидатов. Запросы с ожидаемыми ошибками проверяют бизнес-правила. Для другого сервера измените baseUrl (включая /api, без завершающего слеша).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8080/api",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 · Компании и вакансии",
+      "item": [
+        {
+          "name": "Тестовые компании",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Role",
+                "value": "recruiter"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/companies",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Данные ответа\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.map(c => c.company_id)).to.include.members([1, 2]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Создать вакансию · Java-разработчик",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Role",
+                "value": "company"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "1"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vacancies",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vacancies"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Java-разработчик\",\n  \"specialization\": \"Java\",\n  \"min_experience_years\": 3,\n  \"salary_budget_max\": 200000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"Данные ответа\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.status).to.equal(\"open\");",
+                  "    pm.expect(data.company_id).to.equal(1);",
+                  "    pm.expect(data.vacancy_id).to.be.above(0);",
+                  "    pm.collectionVariables.set(\"javaVacancy\", data.vacancy_id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Создать вакансию · QA-инженер",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Role",
+                "value": "company"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "2"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vacancies",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vacancies"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"QA-инженер\",\n  \"specialization\": \"QA\",\n  \"min_experience_years\": 2,\n  \"salary_budget_max\": 150000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"Данные ответа\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.status).to.equal(\"open\");",
+                  "    pm.expect(data.company_id).to.equal(2);",
+                  "    pm.expect(data.vacancy_id).to.be.above(0);",
+                  "    pm.collectionVariables.set(\"qaVacancy\", data.vacancy_id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Вакансии Альфы",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Role",
+                "value": "company"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "1"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vacancies",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vacancies"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Данные ответа\", function () {",
+                  "    const data = pm.response.json();",
+                  "    const id = key => Number(pm.collectionVariables.get(key));",
+                  "    pm.expect(data.every(v => v.company_id === 1)).to.be.true;",
+                  "    pm.expect(data.map(v => v.vacancy_id)).to.include(id(\"javaVacancy\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Карточка вакансии Java",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Role",
+                "value": "company"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "1"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vacancies/{{javaVacancy}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vacancies",
+                "{{javaVacancy}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Данные ответа\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.status).to.equal(\"open\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Бета запрашивает чужую вакансию · 403",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Role",
+                "value": "company"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "2"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vacancies/{{javaVacancy}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vacancies",
+                "{{javaVacancy}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "pm.test(\"Причина ошибки\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.error).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 · Кандидаты и подбор",
+      "item": [
+        {
+          "name": "Создать карточку · Иван",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Role",
+                "value": "recruiter"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/candidates",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "candidates"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Иван\",\n  \"specialization\": \"Java\",\n  \"experience_years\": 4,\n  \"salary_expectation\": 180000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"Данные ответа\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.candidate_id).to.be.above(0);",
+                  "    pm.collectionVariables.set(\"ivan\", data.candidate_id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Создать карточку · Анна",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Role",
+                "value": "recruiter"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/candidates",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "candidates"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Анна\",\n  \"specialization\": \"Java\",\n  \"experience_years\": 1,\n  \"salary_expectation\": 190000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"Данные ответа\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.candidate_id).to.be.above(0);",
+                  "    pm.collectionVariables.set(\"anna\", data.candidate_id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Создать карточку · Олег",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Role",
+                "value": "recruiter"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/candidates",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "candidates"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Олег\",\n  \"specialization\": \"QA\",\n  \"experience_years\": 1,\n  \"salary_expectation\": 230000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"Данные ответа\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.candidate_id).to.be.above(0);",
+                  "    pm.collectionVariables.set(\"oleg\", data.candidate_id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Список кандидатов",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Role",
+                "value": "recruiter"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/candidates",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "candidates"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Данные ответа\", function () {",
+                  "    const data = pm.response.json();",
+                  "    const id = key => Number(pm.collectionVariables.get(key));",
+                  "    pm.expect(data.map(c => c.candidate_id)).to.include.members([id(\"ivan\"), id(\"anna\"), id(\"oleg\")]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Карточка до предложения · 403",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Role",
+                "value": "company"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "1"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/candidates/{{ivan}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "candidates",
+                "{{ivan}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "pm.test(\"Причина ошибки\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.error).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Рейтинг · Java",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Role",
+                "value": "recruiter"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vacancies/{{javaVacancy}}/matches",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vacancies",
+                "{{javaVacancy}}",
+                "matches"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Данные ответа\", function () {",
+                  "    const data = pm.response.json();",
+                  "    const id = key => Number(pm.collectionVariables.get(key));",
+                  "    const expected = [[id('ivan'), 3], [id('anna'), 2], [id('oleg'), 0]];",
+                  "    const ids = expected.map(pair => pair[0]);",
+                  "    const matches = data.filter(row => ids.includes(row.candidate_id));",
+                  "    pm.expect(matches.map(row => [row.candidate_id, row.score])).to.eql(expected);",
+                  "    matches.forEach(row => {",
+                  "        pm.expect(row.criteria).to.have.lengthOf(3);",
+                  "        row.criteria.forEach(c => pm.expect(c.explanation).to.be.a(\"string\").and.not.empty);",
+                  "        pm.expect(row.criteria.reduce((sum, c) => sum + c.points, 0)).to.equal(row.score);",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Рейтинг · QA",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Role",
+                "value": "recruiter"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vacancies/{{qaVacancy}}/matches",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vacancies",
+                "{{qaVacancy}}",
+                "matches"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Данные ответа\", function () {",
+                  "    const data = pm.response.json();",
+                  "    const id = key => Number(pm.collectionVariables.get(key));",
+                  "    const expected = [[id('ivan'), 1], [id('oleg'), 1], [id('anna'), 0]];",
+                  "    const ids = expected.map(pair => pair[0]);",
+                  "    const matches = data.filter(row => ids.includes(row.candidate_id));",
+                  "    pm.expect(matches.map(row => [row.candidate_id, row.score])).to.eql(expected);",
+                  "    matches.forEach(row => {",
+                  "        pm.expect(row.criteria).to.have.lengthOf(3);",
+                  "        row.criteria.forEach(c => pm.expect(c.explanation).to.be.a(\"string\").and.not.empty);",
+                  "        pm.expect(row.criteria.reduce((sum, c) => sum + c.points, 0)).to.equal(row.score);",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Подбор от лица компании · 403",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Role",
+                "value": "company"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "1"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vacancies/{{javaVacancy}}/matches",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vacancies",
+                "{{javaVacancy}}",
+                "matches"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "pm.test(\"Причина ошибки\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.error).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 · Предложения и согласование",
+      "item": [
+        {
+          "name": "Предложить Ивана",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Role",
+                "value": "recruiter"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vacancies/{{javaVacancy}}/applications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vacancies",
+                "{{javaVacancy}}",
+                "applications"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"candidate_id\": {{ivan}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"Данные ответа\", function () {",
+                  "    const data = pm.response.json();",
+                  "    const id = key => Number(pm.collectionVariables.get(key));",
+                  "    pm.expect(data.status).to.equal(\"proposed\");",
+                  "    pm.expect(data.candidate_id).to.equal(id(\"ivan\"));",
+                  "    pm.expect(data.application_id).to.be.above(0);",
+                  "    pm.collectionVariables.set(\"ivanApplication\", data.application_id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Предложить Анну",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Role",
+                "value": "recruiter"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vacancies/{{javaVacancy}}/applications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vacancies",
+                "{{javaVacancy}}",
+                "applications"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"candidate_id\": {{anna}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"Данные ответа\", function () {",
+                  "    const data = pm.response.json();",
+                  "    const id = key => Number(pm.collectionVariables.get(key));",
+                  "    pm.expect(data.status).to.equal(\"proposed\");",
+                  "    pm.expect(data.candidate_id).to.equal(id(\"anna\"));",
+                  "    pm.expect(data.application_id).to.be.above(0);",
+                  "    pm.collectionVariables.set(\"annaApplication\", data.application_id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Предложить Олега",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Role",
+                "value": "recruiter"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vacancies/{{javaVacancy}}/applications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vacancies",
+                "{{javaVacancy}}",
+                "applications"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"candidate_id\": {{oleg}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"Данные ответа\", function () {",
+                  "    const data = pm.response.json();",
+                  "    const id = key => Number(pm.collectionVariables.get(key));",
+                  "    pm.expect(data.status).to.equal(\"proposed\");",
+                  "    pm.expect(data.candidate_id).to.equal(id(\"oleg\"));",
+                  "    pm.expect(data.application_id).to.be.above(0);",
+                  "    pm.collectionVariables.set(\"olegApplication\", data.application_id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Повторное предложение · 409",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Role",
+                "value": "recruiter"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vacancies/{{javaVacancy}}/applications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vacancies",
+                "{{javaVacancy}}",
+                "applications"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"candidate_id\": {{ivan}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test(\"Причина ошибки\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.error).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Предложения для Альфы",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Role",
+                "value": "company"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "1"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vacancies/{{javaVacancy}}/applications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vacancies",
+                "{{javaVacancy}}",
+                "applications"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Данные ответа\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.map(a => a.candidate.name)).to.eql([\"Иван\", \"Анна\", \"Олег\"]);",
+                  "    pm.expect(data.every(a => a.status === \"proposed\")).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Карточка после предложения",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Role",
+                "value": "company"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "1"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/candidates/{{ivan}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "candidates",
+                "{{ivan}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Данные ответа\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.name).to.equal(\"Иван\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Офер до согласования · 409",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Role",
+                "value": "company"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "1"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications/{{ivanApplication}}/decisions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications",
+                "{{ivanApplication}}",
+                "decisions"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"confirm_offer\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test(\"Причина ошибки\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.error).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Отказ без причины · 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Role",
+                "value": "company"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "1"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications/{{annaApplication}}/decisions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications",
+                "{{annaApplication}}",
+                "decisions"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"reject\",\n  \"reason\": \" \"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Причина ошибки\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.error).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Отклонить Анну",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Role",
+                "value": "company"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "1"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications/{{annaApplication}}/decisions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications",
+                "{{annaApplication}}",
+                "decisions"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"reject\",\n  \"reason\": \"Недостаточно опыта\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Данные ответа\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.status).to.equal(\"rejected\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "История отказа",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Role",
+                "value": "company"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "1"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications/{{annaApplication}}/history",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications",
+                "{{annaApplication}}",
+                "history"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Данные ответа\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.map(e => e.to_status)).to.eql([\"proposed\", \"rejected\"]);",
+                  "    pm.expect(data[1].reason).to.equal(\"Недостаточно опыта\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Согласовать Ивана",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Role",
+                "value": "company"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "1"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications/{{ivanApplication}}/decisions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications",
+                "{{ivanApplication}}",
+                "decisions"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"accept\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Данные ответа\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.status).to.equal(\"accepted\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 · Офер и релокация",
+      "item": [
+        {
+          "name": "Чек-лист до офера",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Role",
+                "value": "recruiter"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications/{{ivanApplication}}/relocation-items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications",
+                "{{ivanApplication}}",
+                "relocation-items"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Данные ответа\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.eql([]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Подтвердить офер",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Role",
+                "value": "company"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "1"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications/{{ivanApplication}}/decisions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications",
+                "{{ivanApplication}}",
+                "decisions"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"confirm_offer\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Данные ответа\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.status).to.equal(\"offer_confirmed\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Повторное подтверждение · 409",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Role",
+                "value": "company"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "1"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications/{{ivanApplication}}/decisions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications",
+                "{{ivanApplication}}",
+                "decisions"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"confirm_offer\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test(\"Причина ошибки\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.error).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Чек-лист от лица компании · 403",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Role",
+                "value": "company"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "1"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications/{{ivanApplication}}/relocation-items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications",
+                "{{ivanApplication}}",
+                "relocation-items"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "pm.test(\"Причина ошибки\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.error).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Проверить четыре пункта",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Role",
+                "value": "recruiter"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications/{{ivanApplication}}/relocation-items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications",
+                "{{ivanApplication}}",
+                "relocation-items"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Данные ответа\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.map(i => i.item_name)).to.eql([\"Разрешение на работу\", \"Виза\", \"Жильё\", \"Первичное обустройство\"]);",
+                  "    pm.expect(data.every(i => i.completed === false)).to.be.true;",
+                  "    pm.collectionVariables.set(\"permitItem\", data[0].item_id);",
+                  "    pm.collectionVariables.set(\"visaItem\", data[1].item_id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Отметить разрешение на работу",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Role",
+                "value": "recruiter"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications/{{ivanApplication}}/relocation-items/{{permitItem}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications",
+                "{{ivanApplication}}",
+                "relocation-items",
+                "{{permitItem}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"completed\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Данные ответа\", function () {",
+                  "    const data = pm.response.json();",
+                  "    const id = key => Number(pm.collectionVariables.get(key));",
+                  "    pm.expect(data.item_id).to.equal(id(\"permitItem\"));",
+                  "    pm.expect(data.completed).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Повторить отметку",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Role",
+                "value": "recruiter"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications/{{ivanApplication}}/relocation-items/{{permitItem}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications",
+                "{{ivanApplication}}",
+                "relocation-items",
+                "{{permitItem}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"completed\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Данные ответа\", function () {",
+                  "    const data = pm.response.json();",
+                  "    const id = key => Number(pm.collectionVariables.get(key));",
+                  "    pm.expect(data.item_id).to.equal(id(\"permitItem\"));",
+                  "    pm.expect(data.completed).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 · Выход, закрытие и сводка",
+      "item": [
+        {
+          "name": "Закрытие до выхода · 409",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Role",
+                "value": "recruiter"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vacancies/{{javaVacancy}}/close",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vacancies",
+                "{{javaVacancy}}",
+                "close"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test(\"Причина ошибки\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.error).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Зарегистрировать выход",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Role",
+                "value": "recruiter"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications/{{ivanApplication}}/decisions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications",
+                "{{ivanApplication}}",
+                "decisions"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"start\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Данные ответа\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.status).to.equal(\"started\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Вакансия остаётся открытой",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Role",
+                "value": "recruiter"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vacancies/{{javaVacancy}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vacancies",
+                "{{javaVacancy}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Данные ответа\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.status).to.equal(\"open\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Закрыть вакансию",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Role",
+                "value": "recruiter"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vacancies/{{javaVacancy}}/close",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vacancies",
+                "{{javaVacancy}}",
+                "close"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Данные ответа\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.status).to.equal(\"closed\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Согласование после закрытия · 409",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Role",
+                "value": "company"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "1"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications/{{olegApplication}}/decisions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications",
+                "{{olegApplication}}",
+                "decisions"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"accept\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test(\"Причина ошибки\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.error).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Статус Олега сохранён",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Role",
+                "value": "company"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "1"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications/{{olegApplication}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications",
+                "{{olegApplication}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Данные ответа\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.status).to.equal(\"proposed\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Отметить визу после закрытия",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Role",
+                "value": "recruiter"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications/{{ivanApplication}}/relocation-items/{{visaItem}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications",
+                "{{ivanApplication}}",
+                "relocation-items",
+                "{{visaItem}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"completed\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Данные ответа\", function () {",
+                  "    const data = pm.response.json();",
+                  "    const id = key => Number(pm.collectionVariables.get(key));",
+                  "    pm.expect(data.item_id).to.equal(id(\"visaItem\"));",
+                  "    pm.expect(data.completed).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Итоговый чек-лист",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Role",
+                "value": "recruiter"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications/{{ivanApplication}}/relocation-items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications",
+                "{{ivanApplication}}",
+                "relocation-items"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Данные ответа\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.map(i => i.completed)).to.eql([true, true, false, false]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "История Ивана",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Role",
+                "value": "company"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "1"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications/{{ivanApplication}}/history",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications",
+                "{{ivanApplication}}",
+                "history"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Данные ответа\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.map(e => e.to_status)).to.eql([\"proposed\", \"accepted\", \"offer_confirmed\", \"started\"]);",
+                  "    pm.expect(data.map(e => e.role)).to.eql([\"recruiter\", \"company\", \"company\", \"recruiter\"]);",
+                  "    data.forEach(e => pm.expect(Date.parse(e.occurred_at)).to.be.a(\"number\").and.not.NaN);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Общая сводка",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Role",
+                "value": "recruiter"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/analytics",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "analytics"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Данные ответа\", function () {",
+                  "    const data = pm.response.json();",
+                  "    const id = key => Number(pm.collectionVariables.get(key));",
+                  "    const counts = new Map(data.by_vacancy.map(v => [v.vacancy_id, v.application_count]));",
+                  "    pm.expect(counts.get(id(\"javaVacancy\"))).to.equal(3);",
+                  "    pm.expect(counts.get(id(\"qaVacancy\"))).to.equal(0);",
+                  "    const total = Object.values(data.applications_by_status).reduce((a, b) => a + b, 0);",
+                  "    pm.expect(total).to.equal(data.by_vacancy.reduce((sum, v) => sum + v.application_count, 0));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Сводка Альфы",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Role",
+                "value": "company"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "1"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/analytics",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "analytics"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Данные ответа\", function () {",
+                  "    const data = pm.response.json();",
+                  "    const id = key => Number(pm.collectionVariables.get(key));",
+                  "    const counts = new Map(data.by_vacancy.map(v => [v.vacancy_id, v.application_count]));",
+                  "    pm.expect(counts.get(id(\"javaVacancy\"))).to.equal(3);",
+                  "    pm.expect(counts.get(id(\"qaVacancy\"))).to.equal(undefined);",
+                  "    const total = Object.values(data.applications_by_status).reduce((a, b) => a + b, 0);",
+                  "    pm.expect(total).to.equal(data.by_vacancy.reduce((sum, v) => sum + v.application_count, 0));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Сводка Беты",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Role",
+                "value": "company"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "2"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/analytics",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "analytics"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Данные ответа\", function () {",
+                  "    const data = pm.response.json();",
+                  "    const id = key => Number(pm.collectionVariables.get(key));",
+                  "    const counts = new Map(data.by_vacancy.map(v => [v.vacancy_id, v.application_count]));",
+                  "    pm.expect(counts.get(id(\"javaVacancy\"))).to.equal(undefined);",
+                  "    pm.expect(counts.get(id(\"qaVacancy\"))).to.equal(0);",
+                  "    const total = Object.values(data.applications_by_status).reduce((a, b) => a + b, 0);",
+                  "    pm.expect(total).to.equal(data.by_vacancy.reduce((sum, v) => sum + v.application_count, 0));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
